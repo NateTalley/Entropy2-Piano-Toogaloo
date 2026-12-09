@@ -27,6 +27,9 @@
 #include "mainwindow/tuningindicatorgroupbox.h"
 #include "mainwindow/unisonpanel.h"
 #include "core/piano/unison.h"
+#include "sessionrecovery.h"
+
+#include <QMessageBox>
 
 namespace {
 
@@ -97,5 +100,17 @@ int renderUnisonScreenshots(const QString &directory)
             return 1;
         }
     }
-    return 0;
+
+    QMessageBox *prompt = createSessionRecoveryPrompt(
+                nullptr,
+                QStringLiteral("Steinway-D.ept"),
+                QStringLiteral("2026-12-09 01:15"));
+    prompt->show();
+    QApplication::processEvents();
+    prompt->adjustSize();
+    const QPixmap promptPix = prompt->grab();
+    const bool promptSaved = !promptPix.isNull()
+            && promptPix.save(directory + QLatin1String("/session-recovery-prompt.png"));
+    delete prompt;
+    return promptSaved ? 0 : 1;
 }

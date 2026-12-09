@@ -107,6 +107,10 @@ public:
     Results saveFile(const FileDialogResult &fileInfo);
     Results openFile(const FileDialogResult &fileInfo, bool cached = false);
 
+    /// Replace the in-memory piano without writing the user's file.
+    /// \p path is the explicit .ept this session belongs to, or empty.
+    void replacePiano(const Piano &piano, const std::wstring &path, bool unsaved);
+
 protected:
     // signals to be reimplemented by the gui
 

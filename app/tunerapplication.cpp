@@ -169,6 +169,9 @@ void TunerApplication::start() {
     } else {
         PlatformTools::getSingleton()->loadStartupFile(arguments());
     }
+
+    // Startup files are loaded. Offer an interrupted session if its copy is newer.
+    if (mMainWindow) mMainWindow->offerSessionRecovery();
 }
 
 void TunerApplication::stop() {

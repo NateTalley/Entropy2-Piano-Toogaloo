@@ -177,6 +177,7 @@ CORE_SYSTEM_HEADERS = \
     system/serverinfo.h \
     system/basecallback.h \
     system/sharedlibrary.h \
+    system/recoverydecision.h \
 
 CORE_SYSTEM_SOURCES = \
     system/simplethreadhandler.cpp \

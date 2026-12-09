@@ -261,6 +261,7 @@ HEADERS  += \
     implementations/qtxmlreader.h \
     implementations/qtxmlwriter.h \
     implementations/settingsforqt.h \
+    sessionrecovery.h \
     keyboard/autoscaledtokeyboardgraphicsview.h \
     keyboard/fullscreenkeyboarddialog.h \
     keyboard/graphicskeyitem.h \
@@ -333,6 +334,7 @@ SOURCES +=  \
     implementations/qtxmlreader.cpp \
     implementations/qtxmlwriter.cpp \
     implementations/settingsforqt.cpp \
+    sessionrecovery.cpp \
     keyboard/autoscaledtokeyboardgraphicsview.cpp \
     keyboard/fullscreenkeyboarddialog.cpp \
     keyboard/graphicskeyitem.cpp \

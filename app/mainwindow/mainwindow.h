@@ -43,6 +43,7 @@
 #include "progressdisplay.h"
 
 class KeyboardGraphicsView;
+class SessionRecovery;
 
 namespace Ui {
 class MainWindow;
@@ -87,6 +88,9 @@ public:
     /// This will initialize all label with default values.
     ///////////////////////////////////////////////////////////////////////////////
     void start();
+
+    /// Ask to restore an interrupted session, after startup files are loaded.
+    void offerSessionRecovery();
 
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Getter function for the core.
@@ -191,6 +195,9 @@ private:
 
     /// Instance of the midi auto connector
     QMidiAutoConnector *mMidiAutoConnector = nullptr;
+
+    /// Autosave of the open session, separate from the user's .ept file.
+    SessionRecovery *mSessionRecovery = nullptr;
 
 signals:
     void modeChanged(OperationMode mode);

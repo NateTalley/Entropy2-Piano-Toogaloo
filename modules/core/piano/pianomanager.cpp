@@ -84,6 +84,7 @@ void PianoManager::resetPitches()
         mPiano.getKeyboard().clearOverpulls();
         break;
     case MODE_TUNING:
+        // Tuned-frequency markers and overpull only. Unison captures stay.
         mPiano.getKeyboard().clearTunedPitches();
         mPiano.getKeyboard().clearOverpulls();
         break;

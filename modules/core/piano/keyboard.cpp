@@ -51,10 +51,9 @@ void Keyboard::clearComputedPitches()
 
 void Keyboard::clearTunedPitches()
 {
-    for (auto &key : mKeys) {
-        key.setTunedFrequency(0);
-        key.clearUnisonFrequencies();
-    }
+    // Pitch markers are the tuned-frequency marks on the curve.
+    // Captured unison strings are a separate record and stay put.
+    for (auto &key : mKeys) key.setTunedFrequency(0);
 }
 
 void Keyboard::clearOverpulls()
