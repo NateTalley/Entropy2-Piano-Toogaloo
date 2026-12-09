@@ -25,6 +25,7 @@
 #define KEY_H
 
 #include "prerequisites.h"
+#include "unison.h"
 
 class Key;
 
@@ -105,6 +106,16 @@ public:
     bool    isRecorded() const {return mRecorded;}  ///< Get recorded flag
     bool   &isRecorded() {return mRecorded;}        ///< Get recorded flag
 
+    /// 0 uses the piano's unison layout. 1, 2 or 3 forces this key.
+    void    setStringCountOverride(int count);
+    int     getStringCountOverride() const {return mStringCountOverride;}
+
+    /// Measured frequency of one unison string, in Hz. 0 means not captured.
+    /// Index 0..unison::MaxStringsPerKey-1. All strings share this key's target.
+    void    setUnisonFrequency(int stringIndex, double hz);
+    double  getUnisonFrequency(int stringIndex) const;
+    void    clearUnisonFrequencies();
+
 private:
     SpectrumType mSpectrum;             ///< Logarithmically organized spectrum
     PeakListType mPeaks;                ///< List of identified peaks
@@ -115,6 +126,8 @@ private:
     double mTunedFrequency;             ///< Tuned frequency in Hz
     double mOverpull;                   ///< Overpull in cents
     bool   mRecorded;                   ///< Is the key already recorded?
+    int    mStringCountOverride;        ///< 0 = layout, else 1..3 strings
+    double mUnisonFrequency[unison::MaxStringsPerKey]; ///< Per-string pitch, 0 if empty
 };
 
 #endif // KEY_H

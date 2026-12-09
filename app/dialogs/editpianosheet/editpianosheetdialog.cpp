@@ -27,6 +27,7 @@
 #include "ui_editpianosheetdialog.h"
 #include "../core/config.h"
 #include "../core/piano/piano.h"
+#include "../core/piano/unison.h"
 #include "qtconfig.h"
 #include "displaysize.h"
 #include "QScroller"
@@ -63,15 +64,35 @@ EditPianoSheetDialog::EditPianoSheetDialog(const Piano &piano, QWidget *parent) 
     ui->keyNumberOfASpinBox->setValue(piano.getKeyboard().getKeyNumberOfA4() + 1);  // counting starts at 1 (not at 0)
     ui->keysOnBassBridgeSpinBox->setValue(piano.getKeyboard().getNumberOfBassKeys());
 
+    mStringingFollowsDefault = !piano.isStringingCustom();
+    mStringingReferenceA = piano.getKeyboard().getKeyNumberOfA4();
+    ui->lastSingleStringKeySpinBox->setMaximum(piano.getKeyboard().getNumberOfKeys());
+    ui->lastDoubleStringKeySpinBox->setMaximum(piano.getKeyboard().getNumberOfKeys());
+    mBlockStringingEdit = true;
+    ui->lastSingleStringKeySpinBox->setValue(piano.getLastSingleStringKey() + 1);
+    ui->lastDoubleStringKeySpinBox->setValue(piano.getLastDoubleStringKey() + 1);
+    mBlockStringingEdit = false;
+    ui->unisonStringingGroup->setToolTip(tr("Each string of a key is tuned to the same pitch. "
+                                            "In the tuning panel a single key can use a different count."));
+    updateStringingSummary();
+
+    connect(ui->pianoType, SIGNAL(currentIndexChanged(int)), this, SLOT(onPianoTypeChanged(int)));
+    connect(ui->keyNumberOfASpinBox, SIGNAL(valueChanged(int)), this, SLOT(onKeyNumberOfAChanged(int)));
+    connect(ui->lastSingleStringKeySpinBox, SIGNAL(valueChanged(int)), this, SLOT(onStringingBreakEdited(int)));
+    connect(ui->lastDoubleStringKeySpinBox, SIGNAL(valueChanged(int)), this, SLOT(onStringingBreakEdited(int)));
+    connect(ui->defaultStringingButton, SIGNAL(clicked()), this, SLOT(onDefaultStringing()));
+
     ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     QScroller::grabGesture(ui->scrollArea->viewport(), QScroller::LeftMouseButtonGesture);
 
     if (DisplaySizeDefines::getSingleton()->showMultiLineEditPianoDataSheet()) {
         ui->pianoManufacturerInformationLayout->setRowWrapPolicy(QFormLayout::WrapAllRows);
         ui->pianoOperatingSiteInformationLayout->setRowWrapPolicy(QFormLayout::WrapAllRows);
+        ui->unisonStringingLayout->setRowWrapPolicy(QFormLayout::WrapAllRows);
     } else {
         ui->pianoManufacturerInformationLayout->setRowWrapPolicy(QFormLayout::DontWrapRows);
         ui->pianoOperatingSiteInformationLayout->setRowWrapPolicy(QFormLayout::DontWrapRows);
+        ui->unisonStringingLayout->setRowWrapPolicy(QFormLayout::DontWrapRows);
     }
 
     ui->scrollAreaWidgetContents->installEventFilter(this);
@@ -99,9 +120,15 @@ void EditPianoSheetDialog::applyData(Piano *piano) const {
     piano->setConcertPitch(ui->concertPitchSpinBox->value());
     piano->getKeyboard().setNumberOfBassKeys(ui->keysOnBassBridgeSpinBox->value());
 
-    piano->getKeyboard().changeKeyboardConfiguration(ui->numberOfKeysSpinBox->value(),
-                                         ui->keyNumberOfASpinBox->value() - 1);  // counting start from 1 to 0
+    piano->changeKeyboardConfiguration(ui->numberOfKeysSpinBox->value(),
+                                       ui->keyNumberOfASpinBox->value() - 1);  // counting start from 1 to 0
 
+    if (mStringingFollowsDefault) {
+        piano->applyDefaultStringing();
+    } else {
+        piano->setStringingBreaks(ui->lastSingleStringKeySpinBox->value() - 1,
+                                  ui->lastDoubleStringKeySpinBox->value() - 1);
+    }
 }
 
 void EditPianoSheetDialog::keyPressEvent(QKeyEvent *event) {
@@ -134,6 +161,66 @@ void EditPianoSheetDialog::onSetTuningTimeToNow() {
 
 void EditPianoSheetDialog::onNumberOfKeysChanged(int k) {
     ui->keyNumberOfASpinBox->setMaximum(k);
+    ui->lastSingleStringKeySpinBox->setMaximum(k);
+    ui->lastDoubleStringKeySpinBox->setMaximum(k);
+    refreshStringingEditors();
+}
+
+void EditPianoSheetDialog::onPianoTypeChanged(int) {
+    refreshStringingEditors();
+}
+
+void EditPianoSheetDialog::onKeyNumberOfAChanged(int keyNumber) {
+    // Custom breaks are key indices. Moving A shifts every key, so shift the
+    // breaks by the same amount and they stay on the same notes.
+    const int newA = keyNumber - 1;
+    if (!mStringingFollowsDefault && !mBlockStringingEdit) {
+        const int shift = newA - mStringingReferenceA;
+        if (shift != 0) {
+            mBlockStringingEdit = true;
+            ui->lastSingleStringKeySpinBox->setValue(ui->lastSingleStringKeySpinBox->value() + shift);
+            ui->lastDoubleStringKeySpinBox->setValue(ui->lastDoubleStringKeySpinBox->value() + shift);
+            mBlockStringingEdit = false;
+        }
+    }
+    mStringingReferenceA = newA;
+    refreshStringingEditors();
+}
+
+void EditPianoSheetDialog::onStringingBreakEdited(int) {
+    if (!mBlockStringingEdit) mStringingFollowsDefault = false;
+    updateStringingSummary();
+}
+
+void EditPianoSheetDialog::onDefaultStringing() {
+    mStringingFollowsDefault = true;
+    refreshStringingEditors();
+}
+
+void EditPianoSheetDialog::refreshStringingEditors() {
+    if (!mStringingFollowsDefault) {
+        updateStringingSummary();
+        return;
+    }
+    const auto type = static_cast<piano::PianoType>(ui->pianoType->currentIndex());
+    const int numberOfKeys = ui->numberOfKeysSpinBox->value();
+    const int keyNumberOfA = ui->keyNumberOfASpinBox->value() - 1;
+    const unison::Breaks breaks = unison::defaultBreaks(type, numberOfKeys, keyNumberOfA);
+    mBlockStringingEdit = true;
+    ui->lastSingleStringKeySpinBox->setValue(breaks.lastSingle + 1);
+    ui->lastDoubleStringKeySpinBox->setValue(breaks.lastDouble + 1);
+    mBlockStringingEdit = false;
+    updateStringingSummary();
+}
+
+void EditPianoSheetDialog::updateStringingSummary() {
+    unison::Breaks breaks;
+    breaks.lastSingle = ui->lastSingleStringKeySpinBox->value() - 1;
+    breaks.lastDouble = ui->lastDoubleStringKeySpinBox->value() - 1;
+    const int numberOfKeys = ui->numberOfKeysSpinBox->value();
+    const int keyNumberOfA = ui->keyNumberOfASpinBox->value() - 1;
+    ui->stringingSummaryLabel->setText(
+                QString::fromStdString(unison::describeStringing(breaks, numberOfKeys, keyNumberOfA)));
 }
 
 void EditPianoSheetDialog::onDefaultConcertPitch() {

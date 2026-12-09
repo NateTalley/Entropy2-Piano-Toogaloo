@@ -69,6 +69,9 @@ void PianoFileIOXml::write(QIODevice *device, const Piano &piano) const {
     writer.writeAttribute("numberOfKeys", keyboard.getNumberOfKeys());
     writer.writeAttribute("keyNumberOfA", keyboard.getKeyNumberOfA4());
     writer.writeAttribute("numberOfBassKeys", keyboard.getNumberOfBassKeys());
+    writer.writeAttribute("lastSingleStringKey", piano.getLastSingleStringKey());
+    writer.writeAttribute("lastDoubleStringKey", piano.getLastDoubleStringKey());
+    writer.writeAttribute("stringingCustom", piano.isStringingCustom());
 
     for (size_t keyIndex = 0; keyIndex < keyboard.size(); ++keyIndex) {
         const Key &key = keyboard[keyIndex];
@@ -81,6 +84,10 @@ void PianoFileIOXml::write(QIODevice *device, const Piano &piano) const {
         writer.writeAttribute("tunedFrequency", key.getTunedFrequency());
         writer.writeAttribute("recorded", key.isRecorded());
         writer.writeAttribute("quality", key.getRecognitionQuality());
+        writer.writeAttribute("stringCount", key.getStringCountOverride());
+        writer.writeAttribute("unison0", key.getUnisonFrequency(0));
+        writer.writeAttribute("unison1", key.getUnisonFrequency(1));
+        writer.writeAttribute("unison2", key.getUnisonFrequency(2));
 
         // spectrum
         const Key::SpectrumType &spectrum(key.getSpectrum());
@@ -262,6 +269,15 @@ void PianoFileIOXml::read(QIODevice *device, Piano &piano) {
                     keyboard.changeKeyboardConfiguration(numberOfKeys, keyNumberOfA);
                     keyboard.setNumberOfBassKeys(numberOfBassKeys);
 
+                    // Absent on files written before unison stringing existed.
+                    if (reader.hasAttribute("stringingCustom") && reader.queryBoolAttribute("stringingCustom")) {
+                        const int lastSingle = reader.queryIntAttribute("lastSingleStringKey", -1);
+                        const int lastDouble = reader.queryIntAttribute("lastDoubleStringKey", -1);
+                        piano.setStringingBreaks(lastSingle, lastDouble);
+                    } else {
+                        piano.applyDefaultStringing();
+                    }
+
                     while (!reader.atEnd()) {
                         reader.readNext();
 
@@ -296,6 +312,10 @@ void PianoFileIOXml::read(QIODevice *device, Piano &piano) {
                         reader.queryRealAttributeRef("tunedFrequency", key.getTunedFrequency());
                         reader.queryBoolAttributeRef("recorded", key.isRecorded());
                         reader.queryRealAttributeRef("quality", key.getRecognitionQuality());
+                        key.setStringCountOverride(reader.queryIntAttribute("stringCount", 0));
+                        key.setUnisonFrequency(0, reader.queryRealAttribute("unison0", 0));
+                        key.setUnisonFrequency(1, reader.queryRealAttribute("unison1", 0));
+                        key.setUnisonFrequency(2, reader.queryRealAttribute("unison2", 0));
 
                         while (!reader.atEnd()) {
                             reader.readNext();

@@ -270,6 +270,8 @@ HEADERS  += \
     mainwindow/progressdisplay.h \
     mainwindow/signalanalyzergroupbox.h \
     mainwindow/tuningindicatorgroupbox.h \
+    mainwindow/unisonpanel.h \
+    mainwindow/unisonscreenshot.h \
     mainwindow/recordingqualitybar.h \
     mainwindow/recordingstatusgraphicsview.h \
     mainwindow/volumecontrolgroupbox.h \
@@ -342,6 +344,8 @@ SOURCES +=  \
     mainwindow/recordingstatusgraphicsview.cpp \
     mainwindow/signalanalyzergroupbox.cpp \
     mainwindow/tuningindicatorgroupbox.cpp \
+    mainwindow/unisonpanel.cpp \
+    mainwindow/unisonscreenshot.cpp \
     mainwindow/volumecontrolgroupbox.cpp \
     mainwindow/volumecontrollevel.cpp \
     options/audio/optionspageaudio.cpp \

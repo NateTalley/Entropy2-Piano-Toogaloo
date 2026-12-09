@@ -53,7 +53,11 @@
 #include <QMessageBox>
 #include <QStandardPaths>
 #include <QDir>
+#include <QApplication>
 #include <qdebug.h>
+#include <cstring>
+
+#include "mainwindow/unisonscreenshot.h"
 
 #include "core/system/serverinfo.h"
 #include "core/system/eptexception.h"
@@ -68,6 +72,14 @@
 
 int main(int argc, char *argv[])
 {
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--unison-screenshot") == 0) {
+            const char *dir = (i + 1 < argc) ? argv[i + 1] : ".";
+            QApplication app(argc, argv);
+            return renderUnisonScreenshots(QString::fromLocal8Bit(dir));
+        }
+    }
+
     // basic application properties (needed for settings)
     QCoreApplication::setOrganizationName("tp3");
     QCoreApplication::setOrganizationDomain(serverinfo::SERVER_DOMAIN.c_str());

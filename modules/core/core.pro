@@ -215,6 +215,7 @@ CORE_PIANO_HEADERS = \
     piano/pianomanager.h \
     piano/keyboard.h \
     piano/pianodefines.h \
+    piano/unison.h \
 
 CORE_PIANO_SOURCES = \
     piano/piano.cpp  \

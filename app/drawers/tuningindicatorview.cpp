@@ -43,7 +43,7 @@ TuningIndicatorView::TuningIndicatorView(QWidget *parent)
       TuningIndicatorDrawer(this)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    setWhatsThis(tr("This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt."));
+    setWhatsThis(tr("This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When several unison strings sound at once, several peaks might appear and all of them should meet the center. For a key with two or three strings, the unison panel records each string on its own: mute the others, capture one at a time, and bring them into agreement. In the stroboscopic mode several stripes of drifting rainbows are shown. The stripes represent the partials. Optimal tuning of a single string is obtained when the rainbows come to a halt."));
 
 }
 

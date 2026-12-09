@@ -328,6 +328,96 @@
          </layout>
         </widget>
        </item>
+       <item>
+        <widget class="QGroupBox" name="unisonStringingGroup">
+         <property name="title">
+          <string>Unison stringing</string>
+         </property>
+         <layout class="QFormLayout" name="unisonStringingLayout">
+          <property name="fieldGrowthPolicy">
+           <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+          </property>
+          <item row="0" column="0">
+           <widget class="QLabel" name="labelLastSingle">
+            <property name="text">
+             <string>Last single-string key</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="lastSingleStringKeySpinBox">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="specialValueText">
+             <string>None</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>88</number>
+            </property>
+            <property name="toolTip">
+             <string>Keys up to this one have a single string. 0 means the compass has no single-string keys. Counting starts at 1.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="labelLastDouble">
+            <property name="text">
+             <string>Last double-string key</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="lastDoubleStringKeySpinBox">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="specialValueText">
+             <string>None</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>88</number>
+            </property>
+            <property name="toolTip">
+             <string>Keys after the single strings and up to this one have two strings. Later keys have three. Counting starts at 1.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0" colspan="2">
+           <widget class="QLabel" name="stringingSummaryLabel">
+            <property name="text">
+             <string/>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="1">
+           <widget class="QPushButton" name="defaultStringingButton">
+            <property name="text">
+             <string>Type default</string>
+            </property>
+            <property name="toolTip">
+             <string>Set the breaks from the piano type and where A is on the keyboard.</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
       </layout>
      </widget>
     </widget>

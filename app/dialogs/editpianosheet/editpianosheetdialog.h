@@ -109,9 +109,34 @@ private slots:
     ///////////////////////////////////////////////////////////////////////////////
     void onDefaultKeysOnBassBridge();
 
+    /// Piano type changed: refresh unison defaults when they still follow the type.
+    void onPianoTypeChanged(int index);
+
+    /// Key number of A changed: unison breaks are measured from A4.
+    void onKeyNumberOfAChanged(int keyNumber);
+
+    /// User edited a unison break, so it no longer follows the type default.
+    void onStringingBreakEdited(int value);
+
+    /// Restore unison breaks from the piano type and the current compass.
+    void onDefaultStringing();
+
 private:
+    void refreshStringingEditors();
+    void updateStringingSummary();
+
     /// The Ui of the dialog.
     Ui::EditPianoSheetDialog *ui;
+
+    /// True until the user edits the unison breaks or asks for the type default.
+    bool mStringingFollowsDefault = true;
+
+    /// Guards spin boxes while they are filled from the type default.
+    bool mBlockStringingEdit = false;
+
+    /// Key index of A used to keep custom unison breaks on the same notes
+    /// when the user moves A on the keyboard.
+    int mStringingReferenceA = 0;
 };
 
 #endif // EDITPIANOSHEETDIALOG_H
