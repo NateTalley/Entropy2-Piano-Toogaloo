@@ -27,6 +27,7 @@
 #include <ctime>
 
 #include "../system/eptexception.h"
+#include "unison.h"
 
 const int    Piano::DEFAULT_NUMBER_OF_KEYS = 88;
 const int    Piano::DEFAULT_KEY_NUMBER_OF_A = 48;
@@ -51,9 +52,13 @@ Piano::Piano() :
     mTuningLocation(),
     mTuningTime(),
     mConcertPitch(DEFAULT_CONCERT_PITCH),
-    mKeyboard(DEFAULT_NUMBER_OF_KEYS)
+    mKeyboard(DEFAULT_NUMBER_OF_KEYS),
+    mLastSingleStringKey(-1),
+    mLastDoubleStringKey(-1),
+    mStringingCustom(false)
 {
     setTuningTimeToCurrentTime(); // Set current time as tuning time
+    applyDefaultStringing();
 }
 
 
@@ -154,4 +159,64 @@ double Piano::getDefiningTempFrequency (int keynumber, double cents, double A4) 
 {
     EptAssert(keynumber>=0 and keynumber < mKeyboard.getNumberOfKeys(),"range of keynumber");
     return getEqualTempFrequency(keynumber,cents,A4);
+}
+
+
+//-----------------------------------------------------------------------------
+//                         Unison stringing layout
+//-----------------------------------------------------------------------------
+
+void Piano::changeKeyboardConfiguration(int numberOfKeys, int keyNumberOfA)
+{
+    const int oldA4 = mKeyboard.getKeyNumberOfA4();
+    const int shift = keyNumberOfA - oldA4;
+    mKeyboard.changeKeyboardConfiguration(numberOfKeys, keyNumberOfA);
+    if (!mStringingCustom) {
+        applyDefaultStringing();
+    } else {
+        const unison::Breaks shifted = unison::shiftBreaks(stringingBreaks(), shift, numberOfKeys);
+        mLastSingleStringKey = shifted.lastSingle;
+        mLastDoubleStringKey = shifted.lastDouble;
+    }
+}
+
+void Piano::applyDefaultStringing()
+{
+    const unison::Breaks breaks = unison::defaultBreaks(
+                mType, mKeyboard.getNumberOfKeys(), mKeyboard.getKeyNumberOfA4());
+    mLastSingleStringKey = breaks.lastSingle;
+    mLastDoubleStringKey = breaks.lastDouble;
+    mStringingCustom = false;
+}
+
+void Piano::setStringingBreaks(int lastSingle, int lastDouble)
+{
+    const int n = mKeyboard.getNumberOfKeys();
+    mLastSingleStringKey = unison::clampKeyIndex(lastSingle, n);
+    mLastDoubleStringKey = unison::clampKeyIndex(lastDouble, n);
+    if (mLastDoubleStringKey < mLastSingleStringKey) {
+        mLastDoubleStringKey = mLastSingleStringKey;
+    }
+    mStringingCustom = true;
+}
+
+unison::Breaks Piano::stringingBreaks() const
+{
+    unison::Breaks breaks;
+    breaks.lastSingle = mLastSingleStringKey;
+    breaks.lastDouble = mLastDoubleStringKey;
+    return breaks;
+}
+
+int Piano::layoutStringCountOf(int keyIndex) const
+{
+    if (keyIndex < 0 || keyIndex >= mKeyboard.getNumberOfKeys()) return 1;
+    return unison::stringCountForIndex(keyIndex, stringingBreaks(), 0);
+}
+
+int Piano::stringCountOf(int keyIndex) const
+{
+    if (keyIndex < 0 || keyIndex >= mKeyboard.getNumberOfKeys()) return 1;
+    return unison::stringCountForIndex(keyIndex, stringingBreaks(),
+                                       mKeyboard[keyIndex].getStringCountOverride());
 }

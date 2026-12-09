@@ -51,6 +51,8 @@ void Key::clear()
     mTunedFrequency = 0;
     mOverpull = 0;
     mRecorded = false;
+    mStringCountOverride = 0;
+    for (int i = 0; i < unison::MaxStringsPerKey; ++i) mUnisonFrequency[i] = 0;
 }
 
 
@@ -222,6 +224,39 @@ double Key::getOverpull () const
 
 double &Key::getOverpull ()
 { return mOverpull; }
+
+
+//-----------------------------------------------------------------------------
+//                     unison string count and pitches
+//-----------------------------------------------------------------------------
+
+void Key::setStringCountOverride(int count)
+{
+    if (count < 0) count = 0;
+    if (count > unison::MaxStringsPerKey) count = unison::MaxStringsPerKey;
+    mStringCountOverride = count;
+}
+
+void Key::setUnisonFrequency(int stringIndex, double hz)
+{
+    EptAssert(stringIndex >= 0 && stringIndex < unison::MaxStringsPerKey,
+              "Unison string index out of range");
+    if (stringIndex < 0 || stringIndex >= unison::MaxStringsPerKey) return;
+    if (hz < 0) hz = 0;
+    if (hz >= 20000) hz = 0;
+    mUnisonFrequency[stringIndex] = hz;
+}
+
+double Key::getUnisonFrequency(int stringIndex) const
+{
+    if (stringIndex < 0 || stringIndex >= unison::MaxStringsPerKey) return 0;
+    return mUnisonFrequency[stringIndex];
+}
+
+void Key::clearUnisonFrequencies()
+{
+    for (int i = 0; i < unison::MaxStringsPerKey; ++i) mUnisonFrequency[i] = 0;
+}
 
 
 //-----------------------------------------------------------------------------

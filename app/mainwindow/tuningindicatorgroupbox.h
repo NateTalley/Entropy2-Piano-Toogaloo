@@ -25,6 +25,7 @@
 #include "drawers/tuningindicatorview.h"
 #include "widgets/displaysizedependinggroupbox.h"
 
+class UnisonPanel;
 
 class TuningIndicatorGroupBox : public DisplaySizeDependingGroupBox
 {
@@ -32,9 +33,11 @@ public:
     TuningIndicatorGroupBox(QWidget *parent);
 
     TuningIndicatorView* getTunincIndicatorView() { return graph; }
+    UnisonPanel *unisonPanel() const { return mUnisonPanel; }
 
 private:
     TuningIndicatorView *graph;
+    UnisonPanel *mUnisonPanel;
 };
 
 #endif // TUNINGINDICATORGROUPBOX_H

@@ -19,6 +19,7 @@
 
 #include "keyboard.h"
 #include "piano.h"
+#include "unison.h"
 
 
 //-----------------------------------------------------------------------------
@@ -49,7 +50,11 @@ void Keyboard::clearComputedPitches()
 { for (auto &key : mKeys) key.setComputedFrequency(0); }
 
 void Keyboard::clearTunedPitches()
-{ for (auto &key : mKeys) key.setTunedFrequency(0); }
+{
+    // Pitch markers are the tuned-frequency marks on the curve.
+    // Captured unison strings are a separate record and stay put.
+    for (auto &key : mKeys) key.setTunedFrequency(0);
+}
 
 void Keyboard::clearOverpulls()
 { for (auto &key : mKeys) key.setOverpull(0); }
@@ -137,13 +142,8 @@ std::string Keyboard::getNoteName (int keynumber) const
     const int K = static_cast<int>(size());
     const int Akey = mKeyNumberOfA4;
 
-    if (keynumber < 0 || keynumber >+ K) return "--";
-    int Ckey = Akey - 9;
-    int octave = (keynumber - Ckey + 120) / 12 - 6;
-    int index = (keynumber - Ckey + 120) % 12;
-    const std::string names[12]={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};
-    char octchar = (char)('0' + octave);
-    return names[index] + octchar;
+    if (keynumber < 0 || keynumber >= K) return "--";
+    return unison::noteName(keynumber, Akey);
 }
 
 

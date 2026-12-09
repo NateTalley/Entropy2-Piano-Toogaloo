@@ -30,6 +30,7 @@
 #include "prerequisites.h"
 #include "keyboard.h"
 #include "pianodefines.h"
+#include "unison.h"
 #include "core/calculation/algorithmparameters.h"
 
 
@@ -61,6 +62,22 @@ public:
     void setType(piano::PianoType type) {mType = type;}
     piano::PianoType getPianoType() const {return mType;}
     piano::PianoType &getPianoType() {return mType;}
+
+    /// Resize the keyboard and keep unison breaks aligned with the moved keys.
+    void changeKeyboardConfiguration(int numberOfKeys, int keyNumberOfA);
+
+    /// Unison layout. Breaks are inclusive key indices; -1 means none.
+    void applyDefaultStringing();
+    void setStringingBreaks(int lastSingle, int lastDouble);
+    bool isStringingCustom() const {return mStringingCustom;}
+    int getLastSingleStringKey() const {return mLastSingleStringKey;}
+    int getLastDoubleStringKey() const {return mLastDoubleStringKey;}
+    unison::Breaks stringingBreaks() const;
+
+    /// Strings on this key: per-key override, otherwise the layout.
+    int stringCountOf(int keyIndex) const;
+    /// Strings the layout assigns, ignoring a per-key override.
+    int layoutStringCountOf(int keyIndex) const;
 
     void setSerialNumber(const std::wstring &number) {mSerialNumber = number;}
     const std::wstring &getSerialNumber() const {return mSerialNumber;}
@@ -124,6 +141,13 @@ private:
 
     /// the keyboard
     Keyboard mKeyboard;
+
+    /// Inclusive index of the last single-string key. -1 if there are none.
+    int mLastSingleStringKey;
+    /// Inclusive index of the last double-string key.
+    int mLastDoubleStringKey;
+    /// False while the breaks still follow the piano-type default.
+    bool mStringingCustom;
 
 
     /// current parameters of the algorithms

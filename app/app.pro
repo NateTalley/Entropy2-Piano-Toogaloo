@@ -261,6 +261,7 @@ HEADERS  += \
     implementations/qtxmlreader.h \
     implementations/qtxmlwriter.h \
     implementations/settingsforqt.h \
+    sessionrecovery.h \
     keyboard/autoscaledtokeyboardgraphicsview.h \
     keyboard/fullscreenkeyboarddialog.h \
     keyboard/graphicskeyitem.h \
@@ -270,6 +271,8 @@ HEADERS  += \
     mainwindow/progressdisplay.h \
     mainwindow/signalanalyzergroupbox.h \
     mainwindow/tuningindicatorgroupbox.h \
+    mainwindow/unisonpanel.h \
+    mainwindow/unisonscreenshot.h \
     mainwindow/recordingqualitybar.h \
     mainwindow/recordingstatusgraphicsview.h \
     mainwindow/volumecontrolgroupbox.h \
@@ -331,6 +334,7 @@ SOURCES +=  \
     implementations/qtxmlreader.cpp \
     implementations/qtxmlwriter.cpp \
     implementations/settingsforqt.cpp \
+    sessionrecovery.cpp \
     keyboard/autoscaledtokeyboardgraphicsview.cpp \
     keyboard/fullscreenkeyboarddialog.cpp \
     keyboard/graphicskeyitem.cpp \
@@ -342,6 +346,8 @@ SOURCES +=  \
     mainwindow/recordingstatusgraphicsview.cpp \
     mainwindow/signalanalyzergroupbox.cpp \
     mainwindow/tuningindicatorgroupbox.cpp \
+    mainwindow/unisonpanel.cpp \
+    mainwindow/unisonscreenshot.cpp \
     mainwindow/volumecontrolgroupbox.cpp \
     mainwindow/volumecontrollevel.cpp \
     options/audio/optionspageaudio.cpp \

@@ -160,8 +160,8 @@ void ProjectManagerForQt::fillNew(Piano &piano) {
     piano.setTuningLocation(MainWindow::tr("Unknown").toStdWString());
     piano.setTuningTimeToCurrentTime();
     piano.setConcertPitch(Piano::DEFAULT_CONCERT_PITCH);
-    piano.getKeyboard().changeKeyboardConfiguration(Piano::DEFAULT_NUMBER_OF_KEYS,
-                                        Piano::DEFAULT_KEY_NUMBER_OF_A);
+    piano.changeKeyboardConfiguration(Piano::DEFAULT_NUMBER_OF_KEYS,
+                                      Piano::DEFAULT_KEY_NUMBER_OF_A);
 }
 
 void ProjectManagerForQt::showOpenError() {

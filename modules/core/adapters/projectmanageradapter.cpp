@@ -465,6 +465,18 @@ ProjectManagerAdapter::Results ProjectManagerAdapter::saveFile(const FileDialogR
 /// \return Enum of type ProjectManagerAdapter::Results
 ///////////////////////////////////////////////////////////////////////////////
 
+void ProjectManagerAdapter::replacePiano(const Piano &piano, const std::wstring &path, bool unsaved)
+{
+    EptAssert(mCore, "Core has to exist");
+    mCore->getPianoManager()->getPiano() = piano;
+    mCurrentFilePath = path;
+    setChangesInFile(unsaved);
+    MessageHandler::send<MessageProjectFile>(
+                unsaved ? MessageProjectFile::FILE_EDITED : MessageProjectFile::FILE_OPENED,
+                mCore->getPianoManager()->getPiano());
+}
+
+
 ProjectManagerAdapter::Results ProjectManagerAdapter::openFile(const FileDialogResult &fileInfo, bool cached)
 {
     try

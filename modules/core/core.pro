@@ -177,6 +177,7 @@ CORE_SYSTEM_HEADERS = \
     system/serverinfo.h \
     system/basecallback.h \
     system/sharedlibrary.h \
+    system/recoverydecision.h \
 
 CORE_SYSTEM_SOURCES = \
     system/simplethreadhandler.cpp \
@@ -215,6 +216,7 @@ CORE_PIANO_HEADERS = \
     piano/pianomanager.h \
     piano/keyboard.h \
     piano/pianodefines.h \
+    piano/unison.h \
 
 CORE_PIANO_SOURCES = \
     piano/piano.cpp  \

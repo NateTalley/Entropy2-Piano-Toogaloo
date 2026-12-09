@@ -18,6 +18,7 @@
  *****************************************************************************/
 
 #include "tuningindicatorgroupbox.h"
+#include "unisonpanel.h"
 #include <QHBoxLayout>
 
 
@@ -30,6 +31,10 @@ TuningIndicatorGroupBox::TuningIndicatorGroupBox(QWidget *parent) :
     QHBoxLayout *mainLayout = qobject_cast<QHBoxLayout*>(mMainWidgetContainer->layout());
 
     graph = new TuningIndicatorView(this);
-    mainLayout->addWidget(graph);
+    mainLayout->addWidget(graph, 1);
+
+    // Unison strings of the selected key. Hidden unless that key has 2 or 3 strings.
+    mUnisonPanel = new UnisonPanel(this);
+    mainLayout->addWidget(mUnisonPanel, 0);
 }
 

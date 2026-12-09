@@ -66,6 +66,7 @@
 
 #include "qtconfig.h"
 #include "displaysize.h"
+#include "sessionrecovery.h"
 
 const int MAX_NUMBER_OF_INVALID_RECORDINGS_BEFORE_USER_INFORMATION = 3;
 
@@ -334,6 +335,8 @@ void MainWindow::init(Core *core) {
 
     ui->controlLayout->addWidget(mCalculationProgressGroup = new CalculationProgressGroup(mCore, this));
     mCalculationProgressGroup->setVisible(false);  // not visible in idle mode
+
+    mSessionRecovery = new SessionRecovery(mCore, this);
 }
 
 void MainWindow::start() {
@@ -354,9 +357,16 @@ void MainWindow::start() {
     QObject::connect(versionChecker, SIGNAL(updateAvailable(VersionInformation)), this, SLOT(onVersionUpdate(VersionInformation)));
 }
 
+void MainWindow::offerSessionRecovery()
+{
+    if (mSessionRecovery) mSessionRecovery->offer(this);
+}
+
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     if (mCore->getProjectManager()->onQuit()) {
+        // A deliberate close retires the autosave. A crash never reaches here.
+        if (mSessionRecovery) mSessionRecovery->discard();
         mClosing = true;
 #if CONFIG_DIALOG_SIZE == 1
         QSettings settings;
@@ -670,7 +680,19 @@ void MainWindow::onEditPianoDataSheet() {
 }
 
 void MainWindow::onResetRecording() {
-    if (DoNotShowAgainMessageBox::show(DoNotShowAgainMessageBox::RESET_PITCHES, this) == QMessageBox::Yes) {
+    QString text;
+    switch (mCurrentMode) {
+    case MODE_TUNING:
+        text = tr("Clear the pitch markers on the tuning curve? Captured unison strings are kept.");
+        break;
+    case MODE_CALCULATION:
+        text = tr("Clear the calculated tuning curve? This cannot be undone.");
+        break;
+    default:
+        text = tr("Clear all recorded keys and pitch markers? This cannot be undone.");
+        break;
+    }
+    if (DoNotShowAgainMessageBox::show(DoNotShowAgainMessageBox::RESET_PITCHES, text, this) == QMessageBox::Yes) {
         mCore->getPianoManager()->resetPitches();
     }
 }
